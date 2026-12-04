@@ -1,4 +1,6 @@
-# Design refresh
-- [x] Redesign dashboard, quick logging, and supporting screens using the blue reference language.
-- [x] Add restrained animations and reduced-motion support.
-- [x] Verify onboarding, logging, settings, and mobile layout.
+# App experience
+
+- [x] Replace the website dashboard with dedicated Today, History, Bottles, and Settings app screens.
+- [x] Add persistent thumb navigation and a central Add action.
+- [x] Preserve existing logs, onboarding, goals, presets, and sticker settings.
+- [x] Verify logging and every tab on phone and desktop viewports.

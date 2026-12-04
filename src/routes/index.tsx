@@ -1,119 +1,461 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowRight, Check, Clock3, Droplets, GlassWater, History, Moon, Plus, Radio, Settings2, Sun, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  ChartNoAxesColumnIncreasing,
+  Check,
+  ChevronRight,
+  Droplets,
+  GlassWater,
+  House,
+  Moon,
+  Plus,
+  Radio,
+  Settings2,
+  Sun,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Onboarding } from "@/components/sipsync/Onboarding";
 import { ProgressRing } from "@/components/sipsync/ProgressRing";
 import { QuickAddSheet } from "@/components/sipsync/QuickAddSheet";
-import { HistorySheet } from "@/components/sipsync/HistorySheet";
-import { NfcSheet } from "@/components/sipsync/NfcSheet";
-import { SettingsSheet } from "@/components/sipsync/SettingsSheet";
-import { HydrationChart } from "@/components/sipsync/HydrationChart";
-import { computeStreakInfo, forgivenessMessage, formatAmount, startOfDay, toneMessage, totalForDay, useSipSync } from "@/lib/sipsync-store";
+import { BottlesView } from "@/components/sipsync/BottlesView";
+import { SettingsView } from "@/components/sipsync/SettingsView";
+import { HistoryView, type HistoryRange } from "@/components/sipsync/HistoryView";
+import {
+  computeStreakInfo,
+  forgivenessMessage,
+  formatAmount,
+  startOfDay,
+  toneMessage,
+  totalForDay,
+  useSipSync,
+} from "@/lib/sipsync-store";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "SipSync — Your daily hydration" },
-    { name: "description", content: "Your water, your rhythm. Track daily hydration, personal goals, and your drinking history with SipSync." },
-    { property: "og:title", content: "SipSync — Your daily hydration" },
-    { property: "og:description", content: "Your water, your rhythm. A personal space for daily hydration, goals, and drinking history." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "SipSync — Your daily hydration" },
+      {
+        name: "description",
+        content:
+          "Your water, your rhythm. Track daily hydration, personal goals, and your drinking history with SipSync.",
+      },
+      { property: "og:title", content: "SipSync — Your daily hydration" },
+      {
+        property: "og:description",
+        content:
+          "Your water, your rhythm. A personal space for daily hydration, goals, and drinking history.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Home,
 });
-type Range = "day" | "week" | "month";
+
+type AppTab = "today" | "history" | "bottles" | "settings";
+
+const screenTitles: Record<AppTab, string> = {
+  today: "Today",
+  history: "History",
+  bottles: "Bottles",
+  settings: "Settings",
+};
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning.";
+  if (hour < 18) return "Good afternoon.";
+  return "Good evening.";
+}
+
+function TabButton({
+  active,
+  icon,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  icon: ReactNode;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`tab-button ${active ? "tab-button-active" : ""}`}
+      aria-current={active ? "page" : undefined}
+      onClick={onClick}
+    >
+      <span className="tab-icon">{icon}</span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
 function Home() {
-  const { state, addLog, removeLog, completeOnboarding, updateOnboarding, setPresets, setStickers, clearLogs, resetAll } = useSipSync();
+  const {
+    state,
+    addLog,
+    removeLog,
+    completeOnboarding,
+    updateOnboarding,
+    setPresets,
+    setStickers,
+    clearLogs,
+    resetAll,
+  } = useSipSync();
   const [hydrated, setHydrated] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [nfcOpen, setNfcOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<AppTab>("today");
   const [flash, setFlash] = useState(0);
-  const [range, setRange] = useState<Range>("week");
+  const [range, setRange] = useState<HistoryRange>("week");
   const [dark, setDark] = useState(false);
-  useEffect(() => { setHydrated(true); setDark(document.documentElement.classList.contains("dark")); }, []);
+
+  useEffect(() => {
+    setHydrated(true);
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [activeTab, hydrated]);
+
   const today = startOfDay(Date.now());
   const todayMl = useMemo(() => totalForDay(state.logs, today), [state.logs, today]);
-  const streakInfo = useMemo(() => computeStreakInfo(state.logs, state.onboarding.goalMl), [state.logs, state.onboarding.goalMl]);
+  const streakInfo = useMemo(
+    () => computeStreakInfo(state.logs, state.onboarding.goalMl),
+    [state.logs, state.onboarding.goalMl],
+  );
   const todayLogs = state.logs.filter((log) => log.ts >= today);
-  const percent = Math.min(100, Math.round(todayMl / state.onboarding.goalMl * 100));
+  const percent = Math.min(100, Math.round((todayMl / state.onboarding.goalMl) * 100));
   const remaining = Math.max(0, state.onboarding.goalMl - todayMl);
-  const rangeTotal = Array.from({ length: range === "day" ? 1 : range === "week" ? 7 : 30 }, (_, i) => totalForDay(state.logs, today - i * 86400000)).reduce((a, b) => a + b, 0);
+
   const handleAdd = (ml: number, source = "Manual") => {
     const entry = addLog(ml, source);
-    setFlash((f) => f + 1);
+    setFlash((value) => value + 1);
     navigator.vibrate?.(30);
-    toast(`${formatAmount(ml, state.onboarding.unit)} added`, { description: `Today: ${formatAmount(todayMl + ml, state.onboarding.unit)}`, action: { label: "Undo", onClick: () => removeLog(entry.id) } });
+    toast(`${formatAmount(ml, state.onboarding.unit)} added`, {
+      description: `Today: ${formatAmount(todayMl + ml, state.onboarding.unit)}`,
+      action: { label: "Undo", onClick: () => removeLog(entry.id) },
+    });
   };
-  const toggleTheme = () => { const next = !dark; setDark(next); document.documentElement.classList.toggle("dark", next); };
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+  };
+
+  const selectTab = (tab: AppTab) => {
+    setQuickOpen(false);
+    setActiveTab(tab);
+  };
+
   if (!hydrated) return <div className="min-h-dvh bg-background" />;
-  if (!state.onboarding.completed) return <><Onboarding onComplete={completeOnboarding} /><Toaster position="top-center" /></>;
+  if (!state.onboarding.completed) {
+    return (
+      <>
+        <Onboarding onComplete={completeOnboarding} />
+        <Toaster position="top-center" />
+      </>
+    );
+  }
+
   return (
     <div className="app-canvas min-h-dvh">
-      <div className="dashboard-shell">
+      <div className="app-shell">
         <header className="app-header">
-          <span className="wordmark">sipsync<span className="text-primary">.</span></span>
-          <span className="header-divider" />
-          <nav aria-label="Main navigation" className="desktop-nav">
-            <Button variant="ghost" className="nav-active" onClick={() => { setHistoryOpen(false); setNfcOpen(false); setSettingsOpen(false); }}>Today</Button>
-            <Button variant="ghost" onClick={() => setHistoryOpen(true)}>History</Button>
-            <Button variant="ghost" onClick={() => setNfcOpen(true)}>Bottles</Button>
-            <Button variant="ghost" onClick={() => setSettingsOpen(true)}>Settings</Button>
-          </nav>
-          <div className="ml-auto flex gap-2">
-            <Button variant="ghost" size="icon" title={dark ? "Light appearance" : "Dark appearance"} aria-label={dark ? "Light appearance" : "Dark appearance"} onClick={toggleTheme}>{dark ? <Sun /> : <Moon />}</Button>
-            <Button variant="outline" size="icon" title="Settings" aria-label="Open settings" onClick={() => setSettingsOpen(true)}><Settings2 /></Button>
+          <div className="app-header-copy">
+            {activeTab === "today" ? (
+              <>
+                <span className="wordmark">
+                  sipsync<span>.</span>
+                </span>
+                <span className="app-header-subtitle">Hydration, quietly.</span>
+              </>
+            ) : (
+              <>
+                <span className="app-header-kicker">SipSync</span>
+                <span className="app-screen-name">{screenTitles[activeTab]}</span>
+              </>
+            )}
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="appearance-button"
+            title={dark ? "Light appearance" : "Dark appearance"}
+            aria-label={dark ? "Light appearance" : "Dark appearance"}
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </Button>
         </header>
-        <main>
-          <section className="daily-overview">
-            <div className="overview-copy animate-enter">
-              <div className="eyebrow"><span />{new Date().toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}</div>
-              <h1>Your water.<br />Your rhythm<span className="text-primary">.</span></h1>
-              <p className="daily-tone">{toneMessage(percent, streakInfo.streak)}</p>
-              <div className="overview-actions">
-                <Button className="primary-pill" onClick={() => setQuickOpen(true)}>Add water <Plus /></Button>
-                <Button variant="outline" className="secondary-pill" onClick={() => setNfcOpen(true)}><Radio /> Bottle tap</Button>
+
+        <main className="app-main">
+          {activeTab === "today" && (
+            <div className="app-screen today-screen" key="today">
+              <section className="today-intro">
+                <div>
+                  <p className="today-date">
+                    {new Date().toLocaleDateString("en", {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </p>
+                  <h1>{greeting()}</h1>
+                </div>
+                <div className="streak-badge">
+                  <span>{streakInfo.streak}</span>
+                  <small>day streak</small>
+                </div>
+              </section>
+
+              <section className="ring-area" aria-label="Today's hydration progress">
+                <ProgressRing
+                  currentMl={todayMl}
+                  goalMl={state.onboarding.goalMl}
+                  unit={state.onboarding.unit}
+                  onTap={() => setQuickOpen(true)}
+                  pulseKey={flash}
+                  size={282}
+                />
+                <div className="today-progress-copy">
+                  <strong>{toneMessage(percent, streakInfo.streak)}</strong>
+                  <span>
+                    <i className="status-dot" /> {percent}% of your goal{" "}
+                    {percent >= 100 && <Check />}
+                  </span>
+                </div>
+              </section>
+
+              <section className="remaining-card">
+                <div>
+                  <span>{remaining ? "Left for today" : "Daily goal"}</span>
+                  <strong>
+                    {remaining
+                      ? formatAmount(remaining, state.onboarding.unit)
+                      : "Beautifully done"}
+                  </strong>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Add water"
+                  onClick={() => setQuickOpen(true)}
+                >
+                  <Plus />
+                </Button>
+              </section>
+              {forgivenessMessage(streakInfo.forgiveness) && (
+                <p className="forgiveness-note">{forgivenessMessage(streakInfo.forgiveness)}</p>
+              )}
+
+              <section className="quick-section">
+                <div className="section-heading">
+                  <div>
+                    <span className="section-kicker">One tap</span>
+                    <h2>Quick add</h2>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    className="section-link"
+                    onClick={() => setQuickOpen(true)}
+                  >
+                    Custom <ChevronRight />
+                  </Button>
+                </div>
+                <div className="app-list quick-list">
+                  {state.presets.map((ml, index) => (
+                    <button
+                      className="quick-row"
+                      key={`${ml}-${index}`}
+                      onClick={() => handleAdd(ml)}
+                    >
+                      <span className="quick-icon">
+                        <GlassWater />
+                      </span>
+                      <span className="quick-label">
+                        <strong>{formatAmount(ml, state.onboarding.unit)}</strong>
+                        <span>
+                          {index === 0
+                            ? "A small sip"
+                            : index === 1
+                              ? "A fresh refill"
+                              : "A little extra"}
+                        </span>
+                      </span>
+                      <span className="quick-add-icon">
+                        <Plus />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="recent-section">
+                <div className="section-heading">
+                  <div>
+                    <span className="section-kicker">Your rhythm</span>
+                    <h2>Today’s sips</h2>
+                  </div>
+                  {todayLogs.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      className="section-link"
+                      onClick={() => selectTab("history")}
+                    >
+                      All <ChevronRight />
+                    </Button>
+                  )}
+                </div>
+                {todayLogs.length ? (
+                  <div className="app-list recent-list">
+                    {todayLogs.slice(0, 4).map((log) => (
+                      <div className="log-row" key={log.id}>
+                        <span className="log-icon">
+                          <Droplets />
+                        </span>
+                        <div className="log-copy">
+                          <strong>{formatAmount(log.amountMl, state.onboarding.unit)}</strong>
+                          <span>
+                            {log.source} ·{" "}
+                            {new Date(log.ts).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="row-action"
+                          title="Remove entry"
+                          aria-label={`Remove ${formatAmount(log.amountMl, state.onboarding.unit)} entry`}
+                          onClick={() => removeLog(log.id)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <button className="empty-state empty-add" onClick={() => setQuickOpen(true)}>
+                    <span className="empty-icon">
+                      <GlassWater />
+                    </span>
+                    <h3>A fresh start</h3>
+                    <p>Tap here to log your first sip.</p>
+                  </button>
+                )}
+              </section>
+            </div>
+          )}
+
+          {activeTab === "history" && (
+            <div className="screen-with-title" key="history">
+              <div className="screen-title-block">
+                <h1>History</h1>
+                <p>Notice your patterns, one day at a time.</p>
               </div>
-              <div className="overview-facts">
-                <div><span className="eyebrow">Remaining</span><strong>{remaining ? formatAmount(remaining, state.onboarding.unit) : "Goal reached"}</strong></div>
-                <div><span className="eyebrow">Daily rhythm</span><strong>{streakInfo.streak} <span>days</span></strong></div>
+              <HistoryView
+                logs={state.logs}
+                goalMl={state.onboarding.goalMl}
+                unit={state.onboarding.unit}
+                range={range}
+                onRangeChange={setRange}
+                onRemove={removeLog}
+              />
+            </div>
+          )}
+
+          {activeTab === "bottles" && (
+            <div className="screen-with-title" key="bottles">
+              <div className="screen-title-block">
+                <h1>Bottles</h1>
+                <p>Your water is one tap away.</p>
               </div>
-              {forgivenessMessage(streakInfo.forgiveness) && <p className="text-sm text-muted-foreground mt-3">{forgivenessMessage(streakInfo.forgiveness)}</p>}
+              <BottlesView
+                stickers={state.stickers}
+                unit={state.onboarding.unit}
+                onTap={(sticker) => handleAdd(sticker.amountMl, sticker.name)}
+                onManage={() => selectTab("settings")}
+              />
             </div>
-            <div className="ring-area animate-enter">
-              <ProgressRing currentMl={todayMl} goalMl={state.onboarding.goalMl} unit={state.onboarding.unit} onTap={() => setQuickOpen(true)} pulseKey={flash} size={320} />
-              <div className="ring-caption"><span className="status-dot" /> {percent}% of your daily goal {percent === 100 && <Check size={14} />}</div>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="screen-with-title" key="settings">
+              <div className="screen-title-block">
+                <h1>Settings</h1>
+                <p>Make SipSync feel like yours.</p>
+              </div>
+              <SettingsView
+                onboarding={state.onboarding}
+                presets={state.presets}
+                stickers={state.stickers}
+                dark={dark}
+                onToggleTheme={toggleTheme}
+                onUpdateOnboarding={updateOnboarding}
+                onSetPresets={setPresets}
+                onSetStickers={setStickers}
+                onClearLogs={clearLogs}
+                onResetAll={resetAll}
+              />
             </div>
-          </section>
-          <section className="quick-section animate-enter">
-            <div className="section-heading"><h2>A little more water.</h2><Button variant="ghost" className="text-muted-foreground" onClick={() => setQuickOpen(true)}>Custom amount <ArrowRight /></Button></div>
-            <div className="quick-grid">
-              {state.presets.map((ml, i) => <Button variant="outline" key={`${ml}-${i}`} className="quick-item" onClick={() => handleAdd(ml)}><span className="quick-icon"><GlassWater /></span><span className="quick-label"><strong>{formatAmount(ml, state.onboarding.unit)}</strong><span>{i === 0 ? "A small sip" : i === 1 ? "A fresh refill" : "A little extra"}</span></span><Plus className="ml-auto text-muted-foreground" /></Button>)}
-            </div>
-          </section>
-          <div className="insights-grid animate-enter">
-            <section className="trend-section">
-              <div className="section-heading"><div><div className="eyebrow">Your hydration</div><h2 className="mt-2">The bigger picture<span className="text-primary">.</span></h2></div><div className="range-toggle" role="group" aria-label="Chart range">{(["day", "week", "month"] as Range[]).map((r) => <Button key={r} variant="ghost" size="sm" aria-pressed={range === r} className={range === r ? "range-active" : ""} onClick={() => setRange(r)}>{r}</Button>)}</div></div>
-              <div className="chart-total">{formatAmount(rangeTotal, state.onboarding.unit)} <span>{range === "day" ? "today" : `over the last ${range === "week" ? "7" : "30"} days`}</span></div>
-              <HydrationChart logs={state.logs} goalMl={state.onboarding.goalMl} range={range} />
-            </section>
-            <section className="recent-section">
-              <div className="section-heading"><h2>Today's sips</h2><Button variant="ghost" size="icon" title="View all history" aria-label="History" onClick={() => setHistoryOpen(true)}><ArrowRight /></Button></div>
-              {todayLogs.length ? <div className="recent-list">{todayLogs.slice(0, 3).map((log) => <div className="recent-row" key={log.id}><span className="recent-icon"><Droplets size={17} /></span><div><strong>{formatAmount(log.amountMl, state.onboarding.unit)}</strong><span>{log.source} · {new Date(log.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div><Button variant="ghost" size="icon" title="Remove entry" aria-label={`Remove ${formatAmount(log.amountMl, state.onboarding.unit)} entry`} onClick={() => removeLog(log.id)}><Trash2 className="text-muted-foreground" /></Button></div>)}</div> : <div className="empty-sips"><GlassWater size={25} /><p>A fresh start.</p><span>Your first sip is still ahead.</span></div>}
-            </section>
-          </div>
+          )}
         </main>
-        <footer className="app-footer"><span className="flex items-center gap-2"><span className="status-dot" /> A little, often.</span><span className="footer-line" /><span>SIPSYNC / DAILY RITUAL</span><ArrowDown size={14} /></footer>
       </div>
-      <nav className="mobile-nav" aria-label="Mobile navigation"><Button variant="ghost" onClick={() => setQuickOpen(true)}><Plus />Add</Button><Button variant="ghost" onClick={() => setHistoryOpen(true)}><History />History</Button><Button variant="ghost" onClick={() => setNfcOpen(true)}><Radio />Bottles</Button><Button variant="ghost" onClick={() => setSettingsOpen(true)}><Settings2 />Settings</Button></nav>
-      <QuickAddSheet open={quickOpen} onOpenChange={setQuickOpen} presets={state.presets} unit={state.onboarding.unit} onAdd={(ml) => handleAdd(ml)} />
-      <HistorySheet open={historyOpen} onOpenChange={setHistoryOpen} logs={state.logs} unit={state.onboarding.unit} onUndo={removeLog} />
-      <NfcSheet open={nfcOpen} onOpenChange={setNfcOpen} stickers={state.stickers} onTap={(s) => handleAdd(s.amountMl, s.name)} />
-      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} onboarding={state.onboarding} presets={state.presets} stickers={state.stickers} onUpdateOnboarding={updateOnboarding} onSetPresets={setPresets} onSetStickers={setStickers} onClearLogs={clearLogs} onResetAll={resetAll} />
+
+      <nav className="app-tab-bar" aria-label="App navigation">
+        <TabButton
+          active={activeTab === "today"}
+          icon={<House />}
+          label="Today"
+          onClick={() => selectTab("today")}
+        />
+        <TabButton
+          active={activeTab === "history"}
+          icon={<ChartNoAxesColumnIncreasing />}
+          label="History"
+          onClick={() => selectTab("history")}
+        />
+        <button
+          type="button"
+          className="tab-add"
+          aria-label="Add water"
+          onClick={() => setQuickOpen(true)}
+        >
+          <span>
+            <Plus />
+          </span>
+          <small>Add</small>
+        </button>
+        <TabButton
+          active={activeTab === "bottles"}
+          icon={<Radio />}
+          label="Bottles"
+          onClick={() => selectTab("bottles")}
+        />
+        <TabButton
+          active={activeTab === "settings"}
+          icon={<Settings2 />}
+          label="Settings"
+          onClick={() => selectTab("settings")}
+        />
+      </nav>
+
+      <QuickAddSheet
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        presets={state.presets}
+        unit={state.onboarding.unit}
+        onAdd={(ml) => handleAdd(ml)}
+      />
       <Toaster position="top-center" />
     </div>
   );

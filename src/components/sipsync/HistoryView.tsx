@@ -63,7 +63,8 @@ export function HistoryView({
       <section className="history-summary" aria-label="Hydration summary">
         <div className="range-toggle" role="group" aria-label="Chart range">
           {(["day", "week", "month"] as HistoryRange[]).map((item) => (
-            <button
+            <Button
+              variant="app"
               key={item}
               type="button"
               aria-pressed={range === item}
@@ -71,7 +72,7 @@ export function HistoryView({
               onClick={() => onRangeChange(item)}
             >
               {item === "day" ? "Day" : item === "week" ? "Week" : "Month"}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="history-total">

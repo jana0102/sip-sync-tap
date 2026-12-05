@@ -239,7 +239,7 @@
 .wordmark {
   font-size: 24px;
   font-weight: 800;
-  letter-spacing: -0.055em;
+  letter-spacing: 0;
   line-height: 1;
 }
 .wordmark > span {
@@ -255,7 +255,7 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
 }
 .app-screen-name {
   font-size: 15px;
@@ -285,7 +285,7 @@
 .screen-title-block h1 {
   font-size: 34px;
   line-height: 1.08;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-weight: 700;
 }
 .screen-title-block p {
@@ -299,20 +299,20 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding: 27px 2px 8px;
+  padding: 20px 2px 8px;
 }
 .today-date {
   color: var(--water);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
 }
 .today-intro h1 {
   margin-top: 7px;
   font-size: 31px;
   line-height: 1.1;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-weight: 700;
 }
 .streak-badge {
@@ -338,7 +338,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px 0 18px;
+  padding: 12px 0 12px;
 }
 .hydration-ring {
   position: relative;
@@ -387,7 +387,7 @@
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
 }
 .ring-value {
   display: flex;
@@ -397,7 +397,7 @@
   font-size: 64px;
   line-height: 1;
   font-weight: 600;
-  letter-spacing: -0.06em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .ring-value > span {
@@ -430,7 +430,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 12px;
 }
 .today-progress-copy > strong {
   font-size: 14px;
@@ -479,7 +479,7 @@
 .remaining-card strong {
   font-size: 19px;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 .remaining-card button {
   width: 40px;
@@ -499,7 +499,7 @@
 }
 .quick-section,
 .recent-section {
-  margin-top: 30px;
+  margin-top: 22px;
 }
 .section-heading {
   display: flex;
@@ -513,7 +513,7 @@
   margin-top: 2px;
   font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .section-heading > span {
   color: var(--muted-foreground);
@@ -524,7 +524,7 @@
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
 }
 .section-link {
   height: 30px;
@@ -818,7 +818,7 @@
 .history-total strong {
   font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
 }
 .history-total span {
   color: var(--muted-foreground);
@@ -945,7 +945,7 @@
   margin-top: 8px;
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 .nfc-hero p {
   max-width: 280px;
@@ -1038,7 +1038,7 @@
 }
 .settings-goal-card > div strong {
   font-size: 20px;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .settings-goal-card > button {
   padding: 7px 11px;
@@ -1057,7 +1057,7 @@
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
 }
 .settings-card {
   overflow: hidden;
@@ -1156,7 +1156,7 @@
   margin: 0 2px 4px;
   font-size: 27px;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 .setting-control-row {
   display: flex;
@@ -1195,7 +1195,7 @@
 }
 .goal-setting-value strong {
   font-size: 25px;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 .slider-labels {
   display: flex;
@@ -1337,7 +1337,7 @@
   backdrop-filter: blur(28px) saturate(150%);
 }
 [data-slot="sheet-content"] [data-slot="sheet-title"] {
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 [data-slot="sheet-overlay"] {
   background: color-mix(in oklab, var(--ink) 25%, transparent);

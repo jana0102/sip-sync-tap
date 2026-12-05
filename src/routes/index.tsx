@@ -83,7 +83,8 @@ function TabButton({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
+      variant="app"
       type="button"
       className={`tab-button ${active ? "tab-button-active" : ""}`}
       aria-current={active ? "page" : undefined}
@@ -91,7 +92,7 @@ function TabButton({
     >
       <span className="tab-icon">{icon}</span>
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -271,7 +272,8 @@ function Home() {
                 </div>
                 <div className="app-list quick-list">
                   {state.presets.map((ml, index) => (
-                    <button
+                    <Button
+                      variant="app"
                       className="quick-row"
                       key={`${ml}-${index}`}
                       onClick={() => handleAdd(ml)}
@@ -292,7 +294,7 @@ function Home() {
                       <span className="quick-add-icon">
                         <Plus />
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </section>
@@ -344,13 +346,17 @@ function Home() {
                     ))}
                   </div>
                 ) : (
-                  <button className="empty-state empty-add" onClick={() => setQuickOpen(true)}>
+                  <Button
+                    variant="app"
+                    className="empty-state empty-add"
+                    onClick={() => setQuickOpen(true)}
+                  >
                     <span className="empty-icon">
                       <GlassWater />
                     </span>
                     <h3>A fresh start</h3>
                     <p>Tap here to log your first sip.</p>
-                  </button>
+                  </Button>
                 )}
               </section>
             </div>
@@ -424,7 +430,8 @@ function Home() {
           label="History"
           onClick={() => selectTab("history")}
         />
-        <button
+        <Button
+          variant="app"
           type="button"
           className="tab-add"
           aria-label="Add water"
@@ -434,7 +441,7 @@ function Home() {
             <Plus />
           </span>
           <small>Add</small>
-        </button>
+        </Button>
         <TabButton
           active={activeTab === "bottles"}
           icon={<Radio />}

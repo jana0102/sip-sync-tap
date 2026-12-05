@@ -30,8 +30,13 @@ export function BottlesView({ stickers, unit, onTap, onManage }: BottlesViewProp
           <span>{stickers.length} connected</span>
         </div>
         <div className="app-list bottle-list">
-          {stickers.map((sticker, index) => (
-            <button className="bottle-row" key={sticker.id} onClick={() => onTap(sticker)}>
+          {stickers.map((sticker) => (
+            <Button
+              variant="app"
+              className="bottle-row"
+              key={sticker.id}
+              onClick={() => onTap(sticker)}
+            >
               <span className="bottle-icon">
                 <Radio />
               </span>
@@ -44,7 +49,7 @@ export function BottlesView({ stickers, unit, onTap, onManage }: BottlesViewProp
               </span>
               <span className="bottle-tap">Log</span>
               <ChevronRight aria-hidden="true" />
-            </button>
+            </Button>
           ))}
           {stickers.length === 0 && (
             <div className="empty-state compact-empty">

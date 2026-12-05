@@ -115,9 +115,9 @@ export function SettingsView({
   if (page) {
     return (
       <div className="app-screen settings-screen settings-detail" key={page}>
-        <button className="settings-back" onClick={() => setPage(null)}>
+        <Button variant="app" className="settings-back" onClick={() => setPage(null)}>
           <ChevronLeft /> Settings
-        </button>
+        </Button>
         <h2 className="settings-detail-title">{pageTitles[page]}</h2>
 
         {page === "goal" && (
@@ -146,13 +146,14 @@ export function SettingsView({
               <SettingRow label="Measurement">
                 <div className="unit-toggle">
                   {(["ml", "oz"] as Unit[]).map((unit) => (
-                    <button
+                    <Button
+                      variant="app"
                       key={unit}
                       className={onboarding.unit === unit ? "unit-active" : ""}
                       onClick={() => onUpdateOnboarding({ unit })}
                     >
                       {unit}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </SettingRow>
@@ -357,11 +358,13 @@ export function SettingsView({
           <span>Your daily goal</span>
           <strong>{formatAmount(onboarding.goalMl, onboarding.unit)}</strong>
         </div>
-        <button onClick={() => openPage("goal")}>Edit</button>
+        <Button variant="app" onClick={() => openPage("goal")}>
+          Edit
+        </Button>
       </div>
 
       <SettingsGroup title="Make it yours">
-        <button className="settings-link-row" onClick={() => openPage("goal")}>
+        <Button variant="app" className="settings-link-row" onClick={() => openPage("goal")}>
           <span className="settings-row-icon">
             <Gauge />
           </span>
@@ -373,8 +376,8 @@ export function SettingsView({
             {formatAmount(onboarding.goalMl, onboarding.unit)}
           </span>
           <ChevronRight />
-        </button>
-        <button className="settings-link-row" onClick={() => openPage("reminders")}>
+        </Button>
+        <Button variant="app" className="settings-link-row" onClick={() => openPage("reminders")}>
           <span className="settings-row-icon">
             <Bell />
           </span>
@@ -384,8 +387,8 @@ export function SettingsView({
           </span>
           <span className="settings-row-value">{reminderLabel}</span>
           <ChevronRight />
-        </button>
-        <button className="settings-link-row" onClick={() => openPage("presets")}>
+        </Button>
+        <Button variant="app" className="settings-link-row" onClick={() => openPage("presets")}>
           <span className="settings-row-icon">
             <Plus />
           </span>
@@ -394,8 +397,8 @@ export function SettingsView({
             <span>Your three favorite amounts</span>
           </span>
           <ChevronRight />
-        </button>
-        <button className="settings-link-row" onClick={onToggleTheme}>
+        </Button>
+        <Button variant="app" className="settings-link-row" onClick={onToggleTheme}>
           <span className="settings-row-icon">{dark ? <Moon /> : <Sun />}</span>
           <span className="settings-row-copy">
             <strong>Appearance</strong>
@@ -403,11 +406,11 @@ export function SettingsView({
           </span>
           <span className="settings-row-value">{dark ? "Dark" : "Light"}</span>
           <ChevronRight />
-        </button>
+        </Button>
       </SettingsGroup>
 
       <SettingsGroup title="Bottles & data">
-        <button className="settings-link-row" onClick={() => openPage("stickers")}>
+        <Button variant="app" className="settings-link-row" onClick={() => openPage("stickers")}>
           <span className="settings-row-icon">
             <Radio />
           </span>
@@ -417,8 +420,8 @@ export function SettingsView({
           </span>
           <span className="settings-row-value">{stickers.length}</span>
           <ChevronRight />
-        </button>
-        <button className="settings-link-row" onClick={() => openPage("data")}>
+        </Button>
+        <Button variant="app" className="settings-link-row" onClick={() => openPage("data")}>
           <span className="settings-row-icon">
             <Database />
           </span>
@@ -427,7 +430,7 @@ export function SettingsView({
             <span>Local storage and reset options</span>
           </span>
           <ChevronRight />
-        </button>
+        </Button>
       </SettingsGroup>
       <p className="settings-version">SipSync · Your water, your rhythm.</p>
     </div>
